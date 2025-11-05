@@ -5,7 +5,7 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_DB: rippler
+      POSTGRES_DB: rippler_launchpad
       POSTGRES_USER: rippler
       POSTGRES_PASSWORD: rippler_pass
     ports:
