@@ -159,6 +159,23 @@ services:
       - ./services/webhook-handler:/app
     restart: unless-stopped
 
+  # Launchpad Service Registry
+  launchpad:
+    build: ./services/launchpad
+    ports:
+      - "8006:8006"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/launchpad:/app
+    restart: unless-stopped
+
   # Rippler UI (Flutter Web)
   rippler-ui:
     build:
