@@ -34,13 +34,8 @@ public class OnboardingController {
         log.info("POST /api/v1/repositories - Onboarding repository: {}/{}", 
             request.getRepositoryOwner(), request.getRepositoryName());
         
-        try {
-            OnboardRepositoryResponse response = onboardingService.onboardRepository(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (IllegalArgumentException e) {
-            log.error("Failed to onboard repository: {}", e.getMessage());
-            throw e;
-        }
+        OnboardRepositoryResponse response = onboardingService.onboardRepository(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     /**

@@ -63,10 +63,10 @@ public class OnboardedRepository {
     
     @NotBlank(message = "Access token is required")
     @Column(name = "access_token", nullable = false, columnDefinition = "TEXT")
-    private String accessToken; // Will be encrypted at service layer
+    private String accessToken; // TODO: Implement field-level encryption using JPA AttributeConverter for production use
     
     @Column(name = "webhook_secret", columnDefinition = "TEXT")
-    private String webhookSecret; // Will be encrypted at service layer
+    private String webhookSecret; // TODO: Implement field-level encryption using JPA AttributeConverter for production use
     
     @NotNull(message = "Enabled flag is required")
     @Column(nullable = false)

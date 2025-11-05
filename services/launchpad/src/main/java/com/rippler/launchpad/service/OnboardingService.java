@@ -47,8 +47,8 @@ public class OnboardingService {
             .repositoryName(request.getRepositoryName())
             .repositoryOwner(request.getRepositoryOwner())
             .defaultBranch(request.getDefaultBranch() != null ? request.getDefaultBranch() : "main")
-            .accessToken(request.getAccessToken()) // TODO: Encrypt
-            .webhookSecret(request.getWebhookSecret()) // TODO: Encrypt
+            .accessToken(request.getAccessToken()) // TODO: Implement encryption before production use
+            .webhookSecret(request.getWebhookSecret()) // TODO: Implement encryption before production use
             .enabled(request.getEnabled() != null ? request.getEnabled() : true)
             .notificationEnabled(request.getNotificationEnabled() != null ? request.getNotificationEnabled() : true)
             .analysisDepth(request.getAnalysisDepth())
@@ -94,6 +94,7 @@ public class OnboardingService {
     
     /**
      * List all repositories
+     * TODO: Implement pagination using Pageable parameters for production use with large datasets
      */
     @Transactional(readOnly = true)
     public List<OnboardRepositoryResponse> listRepositories() {
