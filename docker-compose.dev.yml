@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Override for development - hot reload
+  rippler-ui:
+    build:
+      context: ./services/rippler-ui
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./services/rippler-ui:/app
+      - /app/.dart_tool
+      - /app/build
+    command: flutter run -d web-server --web-port 80 --web-hostname 0.0.0.0
+    stdin_open: true
+    tty: true
+
+  # Development overrides for services
+  api-gateway:
+    volumes:
+      - ./services/api-gateway:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+
+  impact-analyzer:
+    volumes:
+      - ./services/impact-analyzer:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+
+  embedding-server:
+    volumes:
+      - ./services/embedding-server:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+
+  llm-service:
+    volumes:
+      - ./services/llm-service:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+
+  notification-service:
+    volumes:
+      - ./services/notification-service:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+
+  webhook-handler:
+    volumes:
+      - ./services/webhook-handler:/app
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug

@@ -1,0 +1,204 @@
+version: '3.8'
+
+services:
+  # Infrastructure
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: rippler
+      POSTGRES_USER: rippler
+      POSTGRES_PASSWORD: rippler_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - rippler-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rippler"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - rippler-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Gateway
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler
+      - REDIS_URL=redis://redis:6379
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://rippler-ui:80
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/api-gateway:/app
+    restart: unless-stopped
+
+  # Embedding Server
+  embedding-server:
+    build: ./services/embedding-server
+    ports:
+      - "8001:8001"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/embedding-server:/app
+      - embedding_models:/models
+    restart: unless-stopped
+
+  # LLM Service
+  llm-service:
+    build: ./services/llm-service
+    ports:
+      - "8002:8002"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - REDIS_URL=redis://redis:6379
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/llm-service:/app
+    restart: unless-stopped
+
+  # Impact Analyzer
+  impact-analyzer:
+    build: ./services/impact-analyzer
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler
+      - EMBEDDING_SERVICE_URL=http://embedding-server:8001
+      - LLM_SERVICE_URL=http://llm-service:8002
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      embedding-server:
+        condition: service_started
+      llm-service:
+        condition: service_started
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/impact-analyzer:/app
+    restart: unless-stopped
+
+  # Notification Service
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "8004:8004"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - NOTIFICATION_EMAIL=${NOTIFICATION_EMAIL:-rippler@example.com}
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/notification-service:/app
+    restart: unless-stopped
+
+  # Webhook Handler
+  webhook-handler:
+    build: ./services/webhook-handler
+    ports:
+      - "8005:8005"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler
+      - REDIS_URL=redis://redis:6379
+      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
+      - API_GATEWAY_URL=http://api-gateway:8000
+      - IMPACT_ANALYZER_URL=http://impact-analyzer:8003
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api-gateway:
+        condition: service_started
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/webhook-handler:/app
+    restart: unless-stopped
+
+  # Rippler UI (Flutter Web)
+  rippler-ui:
+    build:
+      context: ./rippler-ui
+      dockerfile: Dockerfile
+      args:
+        - API_GATEWAY_URL=http://localhost:8000
+        - WS_URL=ws://localhost:8000/ws
+    ports:
+      - "3000:80"  # Flutter web served via nginx
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:8000
+      - WS_URL=ws://api-gateway:8000/ws
+    depends_on:
+      - api-gateway
+    networks:
+      - rippler-network
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy (Optional - for production-like setup)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - rippler-ui
+      - api-gateway
+    networks:
+      - rippler-network
+    restart: unless-stopped
+
+networks:
+  rippler-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  embedding_models:
