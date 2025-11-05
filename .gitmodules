@@ -19,3 +19,6 @@
 [submodule "services/launchpad"]
 	path = services/launchpad
 	url = https://github.com/Citi-Rippler/rippler-launchpad.git
+[submodule "services/llm-service"]
+	path = services/llm-service
+	url = https://github.com/Citi-Rippler/rippler-llm-service.git
