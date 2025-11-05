@@ -15,7 +15,7 @@ services:
     networks:
       - rippler-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rippler"]
+      test: ["CMD-SHELL", "pg_isready -U rippler_launchpad"]
       interval: 10s
       timeout: 5s
       retries: 5
