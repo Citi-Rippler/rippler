@@ -159,21 +159,36 @@ services:
       - ./services/webhook-handler:/app
     restart: unless-stopped
 
-  # Rippler UI (Flutter Web)
+  # Launchpad Service Registry
+  launchpad:
+    build: ./services/launchpad
+    ports:
+      - "8006:8006"
+    environment:
+      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/launchpad:/app
+    restart: unless-stopped
+
+  # Rippler UI (React Web)
   rippler-ui:
     build:
-      context: ./rippler-ui
+      context: ./services/rippler-ui
       dockerfile: Dockerfile
       args:
-        - API_GATEWAY_URL=http://localhost:8000
-        - WS_URL=ws://localhost:8000/ws
+        - REACT_APP_LAUNCHPAD_URL=http://localhost:8006
     ports:
-      - "3000:80"  # Flutter web served via nginx
+      - "3000:80"
     environment:
-      - API_GATEWAY_URL=http://api-gateway:8000
-      - WS_URL=ws://api-gateway:8000/ws
+      - REACT_APP_LAUNCHPAD_URL=http://launchpad:8006
     depends_on:
-      - api-gateway
+      - launchpad
     networks:
       - rippler-network
     restart: unless-stopped
