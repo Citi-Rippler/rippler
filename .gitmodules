@@ -1,0 +1,18 @@
+[submodule "services/webhook-handler"]
+	path = services/webhook-handler
+	url = https://github.com/Citi-Rippler/rippler-webhook-handler.git
+[submodule "services/api-gateway"]
+	path = services/api-gateway
+	url = https://github.com/Citi-Rippler/rippler-api-gateway.git
+[submodule "services/rippler-ui"]
+	path = services/rippler-ui
+	url = https://github.com/Citi-Rippler/rippler-ui.git
+[submodule "services/notification-service"]
+	path = services/notification-service
+	url = https://github.com/Citi-Rippler/rippler-notification-service.git
+[submodule "services/impact-analyzer"]
+	path = services/impact-analyzer
+	url = https://github.com/Citi-Rippler/rippler-impact-analyzer-service.git
+[submodule "services/embedding-server"]
+	path = services/embedding-server
+	url = https://github.com/Citi-Rippler/rippler-embedding-service.git
