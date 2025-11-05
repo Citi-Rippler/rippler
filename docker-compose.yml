@@ -176,21 +176,19 @@ services:
       - ./services/launchpad:/app
     restart: unless-stopped
 
-  # Rippler UI (Flutter Web)
+  # Rippler UI (React Web)
   rippler-ui:
     build:
-      context: ./rippler-ui
+      context: ./services/rippler-ui
       dockerfile: Dockerfile
       args:
-        - API_GATEWAY_URL=http://localhost:8000
-        - WS_URL=ws://localhost:8000/ws
+        - REACT_APP_LAUNCHPAD_URL=http://localhost:8006
     ports:
-      - "3000:80"  # Flutter web served via nginx
+      - "3000:80"
     environment:
-      - API_GATEWAY_URL=http://api-gateway:8000
-      - WS_URL=ws://api-gateway:8000/ws
+      - REACT_APP_LAUNCHPAD_URL=http://launchpad:8006
     depends_on:
-      - api-gateway
+      - launchpad
     networks:
       - rippler-network
     restart: unless-stopped
