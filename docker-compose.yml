@@ -34,51 +34,16 @@ services:
       timeout: 5s
       retries: 5
 
-#  # API Gateway
-#  api-gateway:
-#    build: ./services/api-gateway
-#    ports:
-#      - "8000:8000"
-#    environment:
-#      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-#      - REDIS_URL=redis://redis:6379
-#      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://rippler-ui:3000
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      redis:
-#        condition: service_healthy
-#    networks:
-#      - rippler-network
-#    restart: unless-stopped
-
-#  # Embedding Server
-#  embedding-server:
-#    build: ./services/embedding-server
-#    ports:
-#      - "8001:8001"
-#    environment:
-#      - REDIS_URL=redis://redis:6379
-#      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
-#    depends_on:
-#      redis:
-#        condition: service_healthy
-#    networks:
-#      - rippler-network
-#    volumes:
-#      - embedding_models:/models
-#    restart: unless-stopped
-
   # LLM Service
+
   llm-service:
     build: ./services/llm-service
-    ports:
-      - "18002:18002"
+    network_mode: host
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - REDIS_URL=redis://redis:6379
-      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_PROVIDER=${LLM_PROVIDER:-local}
 #      - LOCAL_MODEL_NAME=codellama:34b
       # Ollama config - works with host network
       - LOCAL_MODEL_ENABLED=${LOCAL_MODEL_ENABLED:-true}
@@ -89,73 +54,11 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    networks:
-      - rippler-network
+#    networks:
+#      - rippler-network
     restart: unless-stopped
-
-#  # Impact Analyzer
-#  impact-analyzer:
-#    build: ./services/impact-analyzer
-#    ports:
-#      - "8003:8003"
-#    environment:
-#      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-#      - EMBEDDING_SERVICE_URL=http://embedding-server:8001
-#      - LLM_SERVICE_URL=http://llm-service:8002
-#      - GITHUB_TOKEN=${GITHUB_TOKEN}
-#      - REDIS_URL=redis://redis:6379
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      embedding-server:
-#        condition: service_started
-#      llm-service:
-#        condition: service_started
-#    networks:
-#      - rippler-network
-#    restart: unless-stopped
-
-  # Notification Service
-#  notification-service:
-#    build: ./services/notification-service
-#    ports:
-#      - "8004:8004"
-#    environment:
-#      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-#      - GITHUB_TOKEN=${GITHUB_TOKEN}
-#      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
-#      - NOTIFICATION_EMAIL=${NOTIFICATION_EMAIL:-rippler@example.com}
-#      - REDIS_URL=redis://redis:6379
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#    networks:
-#      - rippler-network
-#    restart: unless-stopped
-
-  # Webhook Handler
-#  webhook-handler:
-#    build: ./services/webhook-handler
-#    ports:
-#      - "8005:8005"
-#    environment:
-#      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-#      - REDIS_URL=redis://redis:6379
-#      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
-#      - API_GATEWAY_URL=http://api-gateway:8000
-#      - IMPACT_ANALYZER_URL=http://impact-analyzer:8003
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      redis:
-#        condition: service_healthy
-#      api-gateway:
-#        condition: service_started
-#    networks:
-#      - rippler-network
-#    restart: unless-stopped
-
   # Launchpad Service
+
   launchpad:
     build: ./services/launchpad
     ports:
@@ -166,7 +69,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=rippler_pass
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
       - SERVER_PORT=8007
-      - LLM_SERVICE_URL=http://llm-service:18002
+      - LLM_SERVICE_URL=http://rippler-llm.hanisntsolo.dev
       - DEPENDENCY_GRAPH_ENGINE_URL=http://dependency-graph-engine:18006
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -237,6 +140,17 @@ services:
       - /mnt/data/rippler/pgadmin_data:/var/lib/pgadmin
     networks:
       - rippler-network
+networks:
+  rippler-network:
+    driver: bridge
+
+
+volumes:
+  postgres_data:
+  redis_data:
+  embedding_models:
+  pgadmin_data:
+
   # Nginx Reverse Proxy (Optional - for production-like setup)
   # nginx:
   #   image: nginx:alpine
@@ -251,14 +165,100 @@ services:
   #     - api-gateway
   #   networks:
   #     - rippler-network
+  #  # Impact Analyzer
+  #  impact-analyzer:
+  #    build: ./services/impact-analyzer
+  #    ports:
+  #      - "8003:8003"
+  #    environment:
+  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+  #      - EMBEDDING_SERVICE_URL=http://embedding-server:8001
+  #      - LLM_SERVICE_URL=http://llm-service:8002
+  #      - GITHUB_TOKEN=${GITHUB_TOKEN}
+  #      - REDIS_URL=redis://redis:6379
+  #    depends_on:
+  #      postgres:
+  #        condition: service_healthy
+  #      embedding-server:
+  #        condition: service_started
+  #      llm-service:
+  #        condition: service_started
+  #    networks:
+  #      - rippler-network
+  #    restart: unless-stopped
+
+  # Notification Service
+  #  notification-service:
+  #    build: ./services/notification-service
+  #    ports:
+  #      - "8004:8004"
+  #    environment:
+  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+  #      - GITHUB_TOKEN=${GITHUB_TOKEN}
+  #      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+  #      - NOTIFICATION_EMAIL=${NOTIFICATION_EMAIL:-rippler@example.com}
+  #      - REDIS_URL=redis://redis:6379
+  #    depends_on:
+  #      postgres:
+  #        condition: service_healthy
+  #    networks:
+  #      - rippler-network
+  #    restart: unless-stopped
+
+  # Webhook Handler
+  #  webhook-handler:
+  #    build: ./services/webhook-handler
+  #    ports:
+  #      - "8005:8005"
+  #    environment:
+  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+  #      - REDIS_URL=redis://redis:6379
+  #      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
+  #      - API_GATEWAY_URL=http://api-gateway:8000
+  #      - IMPACT_ANALYZER_URL=http://impact-analyzer:8003
+  #    depends_on:
+  #      postgres:
+  #        condition: service_healthy
+  #      redis:
+  #        condition: service_healthy
+  #      api-gateway:
+  #        condition: service_started
+  #    networks:
+  #      - rippler-network
+  #    restart: unless-stopped
   #   restart: unless-stopped
 
-networks:
-  rippler-network:
-    driver: bridge
+#  # API Gateway
+#  api-gateway:
+#    build: ./services/api-gateway
+#    ports:
+#      - "8000:8000"
+#    environment:
+#      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
+#      - REDIS_URL=redis://redis:6379
+#      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://rippler-ui:3000
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      redis:
+#        condition: service_healthy
+#    networks:
+#      - rippler-network
+#    restart: unless-stopped
 
-volumes:
-  postgres_data:
-  redis_data:
-  embedding_models:
-  pgadmin_data:
+#  # Embedding Server
+#  embedding-server:
+#    build: ./services/embedding-server
+#    ports:
+#      - "8001:8001"
+#    environment:
+#      - REDIS_URL=redis://redis:6379
+#      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+#    depends_on:
+#      redis:
+#        condition: service_healthy
+#    networks:
+#      - rippler-network
+#    volumes:
+#      - embedding_models:/models
+#    restart: unless-stopped
