@@ -12,7 +12,8 @@ rippler/
 │   ├── llm-service/           # LLM-based analysis
 │   ├── impact-analyzer/       # Core impact analysis engine
 │   ├── notification-service/  # Email & GitHub notifications
-│   └── webhook-handler/       # GitHub webhook processor
+│   ├── webhook-handler/       # GitHub webhook processor
+│   └── dependency-graph/      # Service dependency graph builder
 ├── rippler-ui/                 # Flutter web/desktop UI (submodule)
 ├── shared/                     # Shared utilities and models
 ├── config/                     # Shared configuration
