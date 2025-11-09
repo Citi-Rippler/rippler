@@ -92,7 +92,7 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - LAUNCHPAD_API_KEY=${LAUNCHPAD_API_KEY}
-      - LAUNCHPAD_URL=http://launchpad:18007
+      - LAUNCHPAD_URL=http://rippler-launchpad.hanisntsolo.dev
       - SERVER_PORT=8006
     depends_on:
       postgres:
