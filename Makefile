@@ -137,10 +137,10 @@ commit-submodules: ## Commit submodule updates to main repo
 
 # Production
 prod-build: ## Build for production
-	docker-compose -f docker-compose.yml -f docker-compose.prod.yml build
+	docker-compose -f docker-compose.yml build
 
 prod-up: ## Start in production mode
-	docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+	docker-compose -f docker-compose.yml up -d
 
 # Monitoring
 health: ## Check health of all services
