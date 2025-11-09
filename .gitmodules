@@ -22,3 +22,6 @@
 [submodule "services/launchpad"]
 	path = services/launchpad
 	url = https://github.com/Citi-Rippler/rippler-launchpad.git
+[submodule "services/dependency-graph-engine"]
+	path = services/dependency-graph-engine
+	url = https://github.com/Citi-Rippler/rippler-graph-engine.git
