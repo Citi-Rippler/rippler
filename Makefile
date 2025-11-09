@@ -54,28 +54,31 @@ restart-%: ## Restart specific service (e.g., make restart-rippler-ui)
 ps: ## Show running services
 	docker-compose ps
 
+dev-launchpad: ## Run launchpad with dependencies
+	docker-compose up postgres redis launchpad
+
 # UI-specific commands
 ui-dev: ## Run UI in development mode only
-	cd rippler-ui && flutter run -d web-server --web-port 3000
+	cd services/rippler-ui && npm run dev
 
 ui-build: ## Build UI for production
-	cd rippler-ui && flutter build web --release
+	cd services/rippler-ui && npm run build
 
 ui-test: ## Run UI tests
-	cd rippler-ui && flutter test
+	cd services/rippler-ui && npm test
 
 ui-analyze: ## Analyze UI code
-	cd rippler-ui && flutter analyze
+	cd services/rippler-ui && npm run lint
 
 ui-shell: ## Open shell in UI container
 	docker-compose exec rippler-ui sh
 
 # Service-specific development
 dev-services: ## Run only backend services (no UI)
-	docker-compose up -d postgres redis api-gateway embedding-server llm-service impact-analyzer notification-service webhook-handler dependency-graph
+	docker-compose up -d postgres redis api-gateway embedding-server llm-service impact-analyzer notification-service webhook-handler launchpad dependency-graph-engine
 
 dev-ui-local: dev-services ## Run backend in Docker, UI locally
-	@echo "Backend services started. Now run: cd rippler-ui && flutter run -d chrome"
+	@echo "Backend services started. Now run: cd services/rippler-ui && npm run dev"
 
 dev-api-gateway: ## Run only api-gateway with infrastructure
 	docker-compose up postgres redis api-gateway
@@ -84,7 +87,7 @@ dev-analyzer: ## Run impact analyzer with dependencies
 	docker-compose up postgres redis embedding-server llm-service impact-analyzer
 
 dev-graph: ## Run dependency graph with dependencies
-	docker-compose up redis dependency-graph
+	docker-compose up redis launchpad dependency-graph-engine
 
 dev-all: up-verbose ## Run all services in development mode
 
@@ -99,10 +102,10 @@ test: ## Run tests for all services
 		fi \
 	done
 	@echo "Testing UI..."
-	@cd rippler-ui && flutter test || echo "No UI tests found"
+	@cd services/rippler-ui && npm test || echo "No UI tests found"
 
 test-ui: ## Run only UI tests
-	cd rippler-ui && flutter test
+	cd services/rippler-ui && npm test
 
 test-integration: ## Run integration tests
 	@echo "Running integration tests..."
@@ -114,8 +117,9 @@ clean: down-clean ## Clean up everything
 	rm -rf services/*/node_modules
 	rm -rf services/*/__pycache__
 	rm -rf services/*/.pytest_cache
-	rm -rf rippler-ui/build
-	rm -rf rippler-ui/.dart_tool
+	rm -rf services/rippler-ui/build
+	rm -rf services/rippler-ui/.next
+	rm -rf services/rippler-ui/.dart_tool
 
 # Submodule management
 submodule-status: ## Show status of all submodules
@@ -128,7 +132,7 @@ update-submodule-%: ## Update specific submodule (e.g., make update-submodule-ap
 	cd services/$* && git pull origin main
 
 update-ui: ## Update UI submodule
-	cd rippler-ui && git pull origin main
+	cd services/rippler-ui && git pull origin main
 
 commit-submodules: ## Commit submodule updates to main repo
 	git add .
@@ -151,7 +155,8 @@ health: ## Check health of all services
 	@curl -f http://localhost:8003/health || echo "Impact Analyzer: DOWN"
 	@curl -f http://localhost:8004/health || echo "Notification Service: DOWN"
 	@curl -f http://localhost:8005/health || echo "Webhook Handler: DOWN"
-	@curl -f http://localhost:8006/api/v1/health || echo "Dependency Graph: DOWN"
+	@curl -f http://localhost:8006/actuator/health || echo "Dependency Graph Engine: DOWN"
+	@curl -f http://localhost:8007/actuator/health || echo "Launchpad: DOWN"
 	@curl -f http://localhost:3000 || echo "Rippler UI: DOWN"
 
 urls: ## Show all service URLs
@@ -164,5 +169,6 @@ urls: ## Show all service URLs
 	@echo "  Notification Service: http://localhost:8004"
 	@echo "  Webhook Handler:      http://localhost:8005"
 	@echo "  Dependency Graph:     http://localhost:8006"
+	@echo "  Launchpad:            http://localhost:8007"
 	@echo "  PostgreSQL:           localhost:5432"
 	@echo "  Redis:                localhost:6379"
