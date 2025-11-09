@@ -225,7 +225,7 @@ services:
       PGADMIN_DEFAULT_PASSWORD: admin
       PGADMIN_CONFIG_SERVER_MODE: "False"  # allows multiple user sessions
     ports:
-      - "5050:80"
+      - "18010:80"
     depends_on:
       - postgres
     volumes:
