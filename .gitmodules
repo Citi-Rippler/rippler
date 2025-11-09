@@ -22,3 +22,6 @@
 [submodule "services/dependency-graph-engine"]
 	path = services/dependency-graph-engine
 	url = https://github.com/Citi-Rippler/rippler-graph-engine.git
+[submodule "services/llm-service"]
+	path = services/llm-service
+	url = https://github.com/Citi-Rippler/rippler-llm-service.git
