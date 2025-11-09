@@ -72,7 +72,7 @@ ui-shell: ## Open shell in UI container
 
 # Service-specific development
 dev-services: ## Run only backend services (no UI)
-	docker-compose up -d postgres redis api-gateway embedding-server llm-service impact-analyzer notification-service webhook-handler
+	docker-compose up -d postgres redis api-gateway embedding-server llm-service impact-analyzer notification-service webhook-handler dependency-graph
 
 dev-ui-local: dev-services ## Run backend in Docker, UI locally
 	@echo "Backend services started. Now run: cd rippler-ui && flutter run -d chrome"
@@ -82,6 +82,9 @@ dev-api-gateway: ## Run only api-gateway with infrastructure
 
 dev-analyzer: ## Run impact analyzer with dependencies
 	docker-compose up postgres redis embedding-server llm-service impact-analyzer
+
+dev-graph: ## Run dependency graph with dependencies
+	docker-compose up redis dependency-graph
 
 dev-all: up-verbose ## Run all services in development mode
 
@@ -148,16 +151,18 @@ health: ## Check health of all services
 	@curl -f http://localhost:8003/health || echo "Impact Analyzer: DOWN"
 	@curl -f http://localhost:8004/health || echo "Notification Service: DOWN"
 	@curl -f http://localhost:8005/health || echo "Webhook Handler: DOWN"
+	@curl -f http://localhost:8006/api/v1/health || echo "Dependency Graph: DOWN"
 	@curl -f http://localhost:3000 || echo "Rippler UI: DOWN"
 
 urls: ## Show all service URLs
 	@echo "📍 Service URLs:"
-	@echo "  Rippler UI:          http://localhost:3000"
-	@echo "  API Gateway:         http://localhost:8000"
-	@echo "  Embedding Server:    http://localhost:8001"
-	@echo "  LLM Service:         http://localhost:8002"
-	@echo "  Impact Analyzer:     http://localhost:8003"
+	@echo "  Rippler UI:           http://localhost:3000"
+	@echo "  API Gateway:          http://localhost:8000"
+	@echo "  Embedding Server:     http://localhost:8001"
+	@echo "  LLM Service:          http://localhost:8002"
+	@echo "  Impact Analyzer:      http://localhost:8003"
 	@echo "  Notification Service: http://localhost:8004"
-	@echo "  Webhook Handler:     http://localhost:8005"
-	@echo "  PostgreSQL:          localhost:5432"
-	@echo "  Redis:               localhost:6379"
+	@echo "  Webhook Handler:      http://localhost:8005"
+	@echo "  Dependency Graph:     http://localhost:8006"
+	@echo "  PostgreSQL:           localhost:5432"
+	@echo "  Redis:                localhost:6379"

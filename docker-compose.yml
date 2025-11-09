@@ -159,6 +159,25 @@ services:
       - ./services/webhook-handler:/app
     restart: unless-stopped
 
+  # Dependency Graph Service
+  dependency-graph:
+    build: ./services/dependency-graph
+    ports:
+      - "8006:8006"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LAUNCHPAD_URL=http://launchpad:8007
+      - LAUNCHPAD_API_KEY=${LAUNCHPAD_API_KEY}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    volumes:
+      - ./services/dependency-graph:/app
+    restart: unless-stopped
+
   # Rippler UI (Flutter Web)
   rippler-ui:
     build:
