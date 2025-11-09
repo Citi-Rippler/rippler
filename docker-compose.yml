@@ -72,7 +72,8 @@ services:
   # LLM Service
   llm-service:
     build: ./services/llm-service
-    network_mode: "host"
+    ports:
+      - "18002:18002"
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
@@ -88,8 +89,8 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-#    networks:
-#      - rippler-network
+    networks:
+      - rippler-network
     restart: unless-stopped
 
 #  # Impact Analyzer
@@ -165,7 +166,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=rippler_pass
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
       - SERVER_PORT=8007
-      - LLM_SERVICE_URL=http://localhost:18002
+      - LLM_SERVICE_URL=http://llm-service:18002
       - DEPENDENCY_GRAPH_ENGINE_URL=http://dependency-graph-engine:18006
       - REDIS_HOST=redis
       - REDIS_PORT=6379
