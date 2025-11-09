@@ -11,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - /mnt/data/rippler/postgres_data:/var/lib/postgresql/data
     networks:
       - rippler-network
     healthcheck:
@@ -229,7 +229,7 @@ services:
     depends_on:
       - postgres
     volumes:
-      - /mnt/data/pgadmin_data:/var/lib/pgadmin
+      - /mnt/data/rippler/pgadmin_data:/var/lib/pgadmin
     networks:
       - rippler-network
   # Nginx Reverse Proxy (Optional - for production-like setup)
