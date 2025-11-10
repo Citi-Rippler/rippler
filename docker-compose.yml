@@ -8,6 +8,7 @@ services:
       POSTGRES_DB: rippler_launchpad
       POSTGRES_USER: rippler
       POSTGRES_PASSWORD: rippler_pass
+    restart: always
     ports:
       - "5432:5432"
     volumes:
@@ -22,6 +23,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: always
     ports:
       - "6379:6379"
     volumes:
@@ -56,7 +58,7 @@ services:
         condition: service_healthy
 #    networks:
 #      - rippler-network
-    restart: unless-stopped
+    restart: always
   # Launchpad Service
 
   launchpad:
@@ -78,7 +80,7 @@ services:
         condition: service_healthy
     networks:
       - rippler-network
-    restart: unless-stopped
+    restart: always
 
   # Dependency Graph Engine Service
   dependency-graph-engine:
@@ -103,7 +105,7 @@ services:
         condition: service_started
     networks:
       - rippler-network
-    restart: unless-stopped
+    restart: always
 
   # Rippler UI (Next.js)
   rippler-ui:
@@ -123,7 +125,7 @@ services:
 #      - api-gateway
     networks:
       - rippler-network
-    restart: unless-stopped
+    restart: always
 
   pgadmin:
     image: dpage/pgadmin4
@@ -140,6 +142,8 @@ services:
       - /mnt/data/rippler/pgadmin_data:/var/lib/pgadmin
     networks:
       - rippler-network
+    restart: always
+
 networks:
   rippler-network:
     driver: bridge
