@@ -113,8 +113,8 @@ services:
       context: ./services/rippler-ui
       dockerfile: Dockerfile
       args:
-        - NEXT_PUBLIC_API_URL=http://launchpad:18007
-        - NEXT_PUBLIC_WS_URL=ws://launchpad:18007/ws
+        - NEXT_PUBLIC_API_URL=https://rippler-launchpad.hanisntsolo.dev
+        - NEXT_PUBLIC_WS_URL=ws://rippler-launchpad.hanisntsolo.dev/ws
     ports:
       - "18000:18000"
     environment:

@@ -26,7 +26,7 @@ build-ui: ## Build only Rippler UI
 	docker-compose build rippler-ui
 
 up: ## Start all services (production mode)
-	docker-compose up -d
+	docker-compose up -d --build --force-recreate
 
 up-dev: ## Start all services (development mode with hot reload)
 	docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
@@ -79,7 +79,8 @@ dev-ui-local: dev-services ## Run backend in Docker, UI locally
 
 dev-api-gateway: ## Run only api-gateway with infrastructure
 	docker-compose up postgres redis api-gateway
-
+db:
+	docker-compose up postgres redis
 dev-analyzer: ## Run impact analyzer with dependencies
 	docker-compose up postgres redis embedding-server llm-service impact-analyzer
 
@@ -145,24 +146,26 @@ prod-up: ## Start in production mode
 # Monitoring
 health: ## Check health of all services
 	@echo "Checking service health..."
-	@curl -f http://localhost:8000/health || echo "API Gateway: DOWN"
-	@curl -f http://localhost:8001/health || echo "Embedding Server: DOWN"
-	@curl -f http://localhost:8002/health || echo "LLM Service: DOWN"
-	@curl -f http://localhost:8003/health || echo "Impact Analyzer: DOWN"
-	@curl -f http://localhost:8004/health || echo "Notification Service: DOWN"
-	@curl -f http://localhost:8005/health || echo "Webhook Handler: DOWN"
-	@curl -f http://localhost:8006/api/v1/health || echo "Dependency Graph: DOWN"
-	@curl -f http://localhost:3000 || echo "Rippler UI: DOWN"
+	@curl -f http://localhost:18000/health || echo "API Gateway: DOWN"
+	@curl -f http://localhost:18001/health || echo "Embedding Server: DOWN"
+	@curl -f http://localhost:18002/health || echo "LLM Service: DOWN"
+	@curl -f http://localhost:18003/health || echo "Impact Analyzer: DOWN"
+	@curl -f http://localhost:18004/health || echo "Notification Service: DOWN"
+	@curl -f http://localhost:18005/health || echo "Webhook Handler: DOWN"
+	@curl -f http://localhost:18006/api/v1/health || echo "Dependency Graph: DOWN"
+	@curl -f http://localhost:18007/api/v1/health || echo "Launchpad : DOWN"
+	@curl -f http://localhost:18000 || echo "Rippler UI: DOWN"
 
 urls: ## Show all service URLs
 	@echo "📍 Service URLs:"
-	@echo "  Rippler UI:           http://localhost:3000"
-	@echo "  API Gateway:          http://localhost:8000"
-	@echo "  Embedding Server:     http://localhost:8001"
-	@echo "  LLM Service:          http://localhost:8002"
-	@echo "  Impact Analyzer:      http://localhost:8003"
-	@echo "  Notification Service: http://localhost:8004"
-	@echo "  Webhook Handler:      http://localhost:8005"
-	@echo "  Dependency Graph:     http://localhost:8006"
+	@echo "  Rippler UI:           http://localhost:18000"
+	@echo "  API Gateway:          http://localhost:18000"
+	@echo "  Embedding Server:     http://localhost:18001"
+	@echo "  LLM Service:          http://localhost:18002"
+	@echo "  Impact Analyzer:      http://localhost:18003"
+	@echo "  Notification Service: http://localhost:18004"
+	@echo "  Webhook Handler:      http://localhost:18005"
+	@echo "  Dependency Graph:     http://localhost:18006"
+	@echo "  Launchpad :     	   http://localhost:18007"
 	@echo "  PostgreSQL:           localhost:5432"
 	@echo "  Redis:                localhost:6379"
