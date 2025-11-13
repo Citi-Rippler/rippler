@@ -1,0 +1,116 @@
+name: Sync to Repositories
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/**'
+      - '.gitignore'
+      - '.editorconfig'
+      - '.prettierrc'
+      - 'docs/**'
+      - 'scripts/sync_all.sh'
+  workflow_dispatch:
+    inputs:
+      target_repos:
+        description: 'Comma-separated list of target repos (owner/repo format). Leave empty to sync all.'
+        required: false
+        default: ''
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout source repository
+      uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+
+    - name: Setup Git
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+    - name: Sync to target repositories
+      env:
+        GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      run: |
+        # Define target repositories (customize this list)
+        if [ -n "${{ github.event.inputs.target_repos }}" ]; then
+          TARGET_REPOS="${{ github.event.inputs.target_repos }}"
+        else
+          # Default target repositories - customize this list
+          TARGET_REPOS="Citi-Rippler/rippler-ui,Citi-Rippler/rippler-launchpad,Citi-Rippler/rippler,Citi-Rippler/rippler-api-gateway,Citi-Rippler/rippler-llm-service,Citi-Rippler/rippler-graph-engine"
+        fi
+
+        # Files and directories to sync
+        SYNC_ITEMS=(
+          ".github/workflows/"
+          ".github/dependabot.yml"
+          ".github/CODEOWNERS"
+          ".github/ISSUE_TEMPLATE/"
+          ".github/PULL_REQUEST_TEMPLATE.md"
+          ".github/SECURITY.md"
+          ".gitignore"
+          ".editorconfig"
+          ".prettierrc"
+        )
+
+        echo "🚀 Starting sync process..."
+        
+        IFS=',' read -ra REPOS <<< "$TARGET_REPOS"
+        for repo in "${REPOS[@]}"; do
+          repo=$(echo "$repo" | xargs)  # Trim whitespace
+          echo "📦 Syncing to $repo..."
+          
+          # Clone target repository
+          TEMP_DIR=$(mktemp -d)
+          if git clone "https://x-access-token:${GH_TOKEN}@github.com/${repo}.git" "$TEMP_DIR" 2>/dev/null; then
+            cd "$TEMP_DIR"
+            
+            # Create a new branch for sync
+            BRANCH_NAME="automated-sync-$(date +%Y%m%d-%H%M%S)"
+            git checkout -b "$BRANCH_NAME"
+            
+            # Copy files from source
+            for item in "${SYNC_ITEMS[@]}"; do
+              if [ -e "${GITHUB_WORKSPACE}/${item}" ]; then
+                mkdir -p "$(dirname "$item")"
+                cp -r "${GITHUB_WORKSPACE}/${item}" "$item"
+              fi
+            done
+            
+            # Check if there are changes
+            if [[ -n $(git status -s) ]]; then
+              git add .
+              git commit -m "chore: sync configurations from starter-template" -m "Automated sync of shared configurations and workflows." -m "Source: ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+              
+              # Push changes
+              if git push origin "$BRANCH_NAME" 2>/dev/null; then
+                echo "✅ Successfully synced to $repo"
+                
+                # Create pull request (requires gh CLI or API)
+                if command -v gh &> /dev/null; then
+                  gh pr create --title "chore: sync configurations from starter-template" \
+                    --body "Automated sync of configurations from starter-template repository." \
+                    --base main --head "$BRANCH_NAME" || true
+                fi
+              else
+                echo "❌ Failed to push to $repo"
+              fi
+            else
+              echo "ℹ️  No changes to sync for $repo"
+            fi
+            
+            cd -
+            rm -rf "$TEMP_DIR"
+          else
+            echo "❌ Failed to clone $repo"
+          fi
+        done
+        
+        echo "🎉 Sync process completed!"
