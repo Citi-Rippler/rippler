@@ -1,0 +1,15 @@
+# CODEOWNERS file
+# This file defines who owns what in this repository
+# Read more: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+* @Citi-Rippler/maintainers
+
+# GitHub specific files
+/.github/ @Citi-Rippler/admins
+
+# Documentation
+/docs/ @Citi-Rippler/maintainers
+
+# CI/CD workflows
+/.github/workflows/ @Citi-Rippler/admins
