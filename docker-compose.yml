@@ -75,6 +75,8 @@ services:
       - DEPENDENCY_GRAPH_ENGINE_URL=http://dependency-graph-engine:18006
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      # Make sure to configure GITHUB_TOKEN environment variable or else you wont be able to use Post to github endpoints
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
     depends_on:
       postgres:
         condition: service_healthy
