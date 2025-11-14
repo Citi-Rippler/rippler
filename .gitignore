@@ -8,6 +8,11 @@ build/
 *.pyc
 __pycache__/
 
+# Docusaurus
+website/.docusaurus/
+website/build/
+website/.cache-loader/
+
 # IDE and Editor files
 .idea/
 .vscode/
