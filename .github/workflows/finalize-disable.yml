@@ -1,0 +1,76 @@
+name: Finalize Workflow Disabling
+
+# This workflow runs ONCE after the sync workflow has completed
+# It will disable the sync.yml workflow and itself
+
+on:
+  workflow_run:
+    workflows: ["Sync to Repositories"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  disable-sync:
+    runs-on: ubuntu-latest
+    # Only run if the sync workflow succeeded
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v5
+      with:
+        ref: main
+        fetch-depth: 1
+
+    - name: Check if workflows are already fully disabled
+      id: check_status
+      run: |
+        if [ -f .github/workflows/sync.yml ]; then
+          echo "needs_disable=true" >> $GITHUB_OUTPUT
+          echo "Sync workflow still active, needs to be disabled"
+        else
+          echo "needs_disable=false" >> $GITHUB_OUTPUT
+          echo "Sync workflow already disabled"
+        fi
+
+    - name: Disable remaining workflows
+      if: steps.check_status.outputs.needs_disable == 'true'
+      run: |
+        cd .github/workflows
+        
+        # Disable sync.yml
+        if [ -f sync.yml ]; then
+          mv sync.yml sync.yml.disable
+          echo "✅ Disabled sync.yml"
+        fi
+        
+        # Disable this workflow (finalize-disable.yml)
+        if [ -f finalize-disable.yml ]; then
+          mv finalize-disable.yml finalize-disable.yml.disable
+          echo "✅ Disabled finalize-disable.yml"
+        fi
+
+    - name: Setup Git
+      if: steps.check_status.outputs.needs_disable == 'true'
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+    - name: Commit and push changes
+      if: steps.check_status.outputs.needs_disable == 'true'
+      run: |
+        git add .github/workflows/
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "chore: finalize workflow disabling - disable sync and finalize workflows" \
+                     -m "This completes the workflow disabling process." \
+                     -m "All workflows including sync are now disabled to stop GitHub Actions billing."
+          git push origin main
+          echo "✅ Successfully disabled all remaining workflows"
+          echo "🎉 All GitHub Actions workflows are now disabled"
+        fi

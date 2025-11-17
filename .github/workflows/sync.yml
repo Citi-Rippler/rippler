@@ -8,7 +8,7 @@ on:
       - '.github/**'
       - '.gitignore'
       - '.editorconfig'
-      - '.prettierrc'
+      - '../../../../rippler/.prettierrc'
       - 'docs/**'
       - 'scripts/sync_all.sh'
   workflow_dispatch:
@@ -18,6 +18,7 @@ on:
         required: false
         default: ''
 
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -26,7 +27,7 @@ jobs:
 
     steps:
     - name: Checkout source repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       with:
         fetch-depth: 0
 
@@ -59,23 +60,23 @@ jobs:
           ".editorconfig"
           ".prettierrc"
         )
-
+        # Start sync process
         echo "🚀 Starting sync process..."
-        
+
         IFS=',' read -ra REPOS <<< "$TARGET_REPOS"
         for repo in "${REPOS[@]}"; do
           repo=$(echo "$repo" | xargs)  # Trim whitespace
           echo "📦 Syncing to $repo..."
-          
+
           # Clone target repository
           TEMP_DIR=$(mktemp -d)
           if git clone "https://x-access-token:${GH_TOKEN}@github.com/${repo}.git" "$TEMP_DIR" 2>/dev/null; then
             cd "$TEMP_DIR"
-            
+
             # Create a new branch for sync
             BRANCH_NAME="automated-sync-$(date +%Y%m%d-%H%M%S)"
             git checkout -b "$BRANCH_NAME"
-            
+
             # Copy files from source
             for item in "${SYNC_ITEMS[@]}"; do
               if [ -e "${GITHUB_WORKSPACE}/${item}" ]; then
@@ -83,16 +84,16 @@ jobs:
                 cp -r "${GITHUB_WORKSPACE}/${item}" "$item"
               fi
             done
-            
+
             # Check if there are changes
             if [[ -n $(git status -s) ]]; then
               git add .
               git commit -m "chore: sync configurations from starter-template" -m "Automated sync of shared configurations and workflows." -m "Source: ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
-              
+
               # Push changes
               if git push origin "$BRANCH_NAME" 2>/dev/null; then
                 echo "✅ Successfully synced to $repo"
-                
+
                 # Create pull request (requires gh CLI or API)
                 if command -v gh &> /dev/null; then
                   gh pr create --title "chore: sync configurations from starter-template" \
@@ -105,12 +106,12 @@ jobs:
             else
               echo "ℹ️  No changes to sync for $repo"
             fi
-            
+
             cd -
             rm -rf "$TEMP_DIR"
           else
             echo "❌ Failed to clone $repo"
           fi
         done
-        
+
         echo "🎉 Sync process completed!"

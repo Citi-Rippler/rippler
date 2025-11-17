@@ -1,0 +1,15 @@
+{
+  "name": "rippler",
+  "version": "0.2.0",
+  "description": "Ripple Impact Prediction and Propagation Logging for Engineering Resilience",
+  "scripts": {
+    "docs:start": "cd website && npm start",
+    "docs:build": "cd website && npm run build",
+    "docs:serve": "cd website && npm run serve",
+    "docs:clear": "cd website && npm run clear"
+  },
+  "dependencies": {
+    "@primer/css": "22.0.2"
+  },
+  "license": "MIT"
+}

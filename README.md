@@ -4,20 +4,37 @@ Rippler is a comprehensive PR impact analysis tool for microservice-based system
 
 ## 🏗️ Architecture
 
+### System Architecture Diagram
+
+![Rippler System Architecture](docs/architecture/system-overview.png)
+
+**📊 [View Full Architecture Documentation](docs/architecture/README.md)**
+
+The diagram above shows the complete Rippler system architecture including:
+- **External Layer**: Client/Browser and GitHub Webhooks
+- **API Gateway**: Single entry point with routing and authentication
+- **Service Discovery**: Eureka-based dynamic service registration
+- **Core Services**: Auth, Audit, Launchpad, Dependency Graph, LLM
+- **Data Layer**: PostgreSQL database and Redis cache
+- **Authentication**: Keycloak SSO for identity management
+
+### Project Structure
+
 ```bash
 rippler/
 ├── services/                    # All microservices (as submodules)
 │   ├── api-gateway/            # Main API gateway with WebSocket
-│   ├── embedding-server/       # Vector embeddings service
+│   ├── auth-service/           # RBAC and permissions
+│   ├── audit-service/          # Activity logging
+│   ├── launchpad/             # Core logic and webhooks
+│   ├── dependency-graph-engine/ # Graph analysis
 │   ├── llm-service/           # LLM-based analysis
-│   ├── impact-analyzer/       # Core impact analysis engine
-│   ├── notification-service/  # Email & GitHub notifications
-│   ├── webhook-handler/       # GitHub webhook processor
-│   └── dependency-graph/      # Service dependency graph builder
-├── rippler-ui/                 # Flutter web/desktop UI (submodule)
+│   ├── discovery-server/      # Eureka service registry
+│   └── rippler-ui/            # Next.js web interface
 ├── shared/                     # Shared utilities and models
 ├── config/                     # Shared configuration
 ├── docs/                       # Documentation
+│   └── architecture/          # Architecture diagrams
 └── docker-compose.yml         # Orchestration
 ```
 
@@ -178,7 +195,8 @@ git push
 
 ## 📚 Documentation
 
-- [Architecture](docs/architecture.md)
+- [System Architecture](docs/architecture/README.md) - **Comprehensive architecture diagram and documentation**
+- [Architecture Overview](docs/architecture.md)
 - [API Documentation](docs/api.md)
 - [Development Guide](docs/development.md)
 - [Deployment Guide](docs/deployment.md)

@@ -25,3 +25,6 @@
 [submodule "services/llm-service"]
 	path = services/llm-service
 	url = https://github.com/Citi-Rippler/rippler-llm-service.git
+[submodule "services/rippler-logger-service"]
+	path = services/rippler-logger-service
+	url = https://github.com/Citi-Rippler/rippler-logger-service.git

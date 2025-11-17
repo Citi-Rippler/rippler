@@ -1,0 +1,30 @@
+# Workflows Disabled
+
+This marker file indicates that all GitHub Actions workflows in this repository have been disabled to reduce billing costs.
+
+**Date Disabled**: 2025-11-13
+**Status**: All workflows disabled (files renamed with .disable extension)
+
+## Disabled Workflows
+- auto-assign.yml → auto-assign.disable
+- codeql.yml → codeql.disable
+- docker-build.yml → docker-build.disable
+- java-ci.yml → java-ci.disable
+- node-ci.yml → node-ci.disable
+- pages.yml → pages.disable
+- proof-html.yml → proof-html.disable
+- python-ci.yml → python-ci.disable
+- release.yml → release.disable
+- sync.yml → sync.yml (kept active to propagate this change, will be disabled after sync)
+
+## Re-enabling Workflows
+To re-enable workflows, remove the `.disable` extension from any workflow file and delete this marker file.
+
+## Synced Repositories
+This disabled state will be synced to:
+- Citi-Rippler/rippler-ui
+- Citi-Rippler/rippler-launchpad
+- Citi-Rippler/rippler
+- Citi-Rippler/rippler-api-gateway
+- Citi-Rippler/rippler-llm-service
+- Citi-Rippler/rippler-graph-engine
