@@ -198,7 +198,7 @@ services:
       HOSTNAME: launchpad
       LLM_SERVICE_URL: ${LLM_SERVICE_URL}
       DEPENDENCY_GRAPH_ENGINE_URL: ${DEPENDENCY_GRAPH_ENGINE_URL}
-      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_TOKEN: ${RIPPLER_TOKEN}
     depends_on:
       postgres:
         condition: service_healthy

@@ -28,3 +28,12 @@
 [submodule "services/rippler-logger-service"]
 	path = services/rippler-logger-service
 	url = https://github.com/Citi-Rippler/rippler-logger-service.git
+[submodule "services/discovery-server"]
+	path = services/discovery-server
+	url = https://github.com/Citi-Rippler/discovery-server.git
+[submodule "services/auth-service"]
+	path = services/auth-service
+	url = https://github.com/Citi-Rippler/auth-service.git
+[submodule "services/audit-service"]
+	path = services/audit-service
+	url = https://github.com/Citi-Rippler/audit-service.git
