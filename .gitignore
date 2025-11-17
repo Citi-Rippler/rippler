@@ -58,3 +58,4 @@ temp/
 *.tmp
 *.bak
 *.swp
+!shared/sso-adapter/target/sso-adapter-1.0.0.jar
