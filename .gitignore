@@ -1,61 +1,83 @@
-# Dependencies
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Node
 node_modules/
-bower_components/
-vendor/
-*.egg-info/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 dist/
 build/
-*.pyc
-__pycache__/
 
-# IDE and Editor files
+# IDE
 .idea/
+*.iml
 .vscode/
 *.swp
 *.swo
 *~
+
+# OS
 .DS_Store
+Thumbs.db
 
-# Build outputs
-target/
-out/
-*.class
-*.jar
-*.war
-*.ear
-*.dll
-*.exe
-*.o
-*.so
-
-# Log files
+# Logs
 *.log
 logs/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
-# Environment files
+# Temporary files
+*.tmp
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+venv/
+env/
+
+# Docker
+.dockerignore
+
+# Environment
 .env
 .env.local
 .env.*.local
 
-# OS files
-Thumbs.db
-.DS_Store
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
-# Coverage reports
-coverage/
-*.lcov
-.nyc_output/
-htmlcov/
-.coverage
-.pytest_cache/
+# Java
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+hs_err_pid*
 
-# Temporary files
-tmp/
-temp/
-*.tmp
-*.bak
-*.swp
+# Gradle
+.gradle/
+build/
+
+# Mock OIDC specific
+mock-oidc-node-ui/backend/node_modules/
+mock-oidc-node-ui/frontend/node_modules/
+mock-oidc-node-ui/backend/.env
+mock-oidc-node-ui/frontend/.env
+mock-oidc-node-ui/frontend/dist/
+
+# Lock files for mock OIDC
+mock-oidc-node-ui/backend/package-lock.json
+mock-oidc-node-ui/frontend/package-lock.json
 !shared/sso-adapter/target/sso-adapter-1.0.0.jar
