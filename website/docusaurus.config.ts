@@ -45,23 +45,9 @@ const config: Config = {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/hanisntsolo/rippler/tree/main/website/',
+            'https://github.com/Citi-Rippler/rippler/tree/main/website/',
         },
-        blog: {
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-          },
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/hanisntsolo/rippler/tree/main/website/',
-          // Useful options to enforce blogging best practices
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
-        },
+        blog: false, // Disable blog plugin
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -88,9 +74,53 @@ const config: Config = {
           position: 'left',
           label: 'Docs',
         },
-        {to: '/blog', label: 'Blog', position: 'left'},
         {
-          href: 'https://github.com/hanisntsolo/rippler',
+          to: '/docs/architecture',
+          label: 'Architecture',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/launchpad',
+          label: 'Launchpad',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/llm-service',
+          label: 'LLM Service',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/dependency-graph',
+          label: 'Dependency Graph',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/api-gateway',
+          label: 'API Gateway',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/rippler-ui',
+          label: 'Rippler UI',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/auth-service',
+          label: 'Auth Service',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/audit-service',
+          label: 'Audit Service',
+          position: 'left',
+        },
+        {
+          to: '/docs/services/logger-service',
+          label: 'Logger Service',
+          position: 'left',
+        },
+        {
+          href: 'https://github.com/Citi-Rippler/rippler',
           label: 'GitHub',
           position: 'right',
         },
@@ -117,17 +147,13 @@ const config: Config = {
           items: [
             {
               label: 'GitHub',
-              href: 'https://github.com/hanisntsolo/rippler',
+              href: 'https://github.com/Citi-Rippler/rippler',
             },
           ],
         },
         {
           title: 'More',
           items: [
-            {
-              label: 'Blog',
-              to: '/blog',
-            },
             {
               label: 'Contribution Guide',
               to: '/docs/contribution-guide',

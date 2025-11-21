@@ -31,7 +31,7 @@ Before you begin, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone --recurse-submodules https://github.com/hanisntsolo/rippler.git
+git clone --recurse-submodules https://github.com/Citi-Rippler/rippler.git
 cd rippler
 ```
 

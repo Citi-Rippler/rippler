@@ -290,7 +290,8 @@ ci(workflow): add caching to build
 - [Getting Started](./getting-started.md)
 - [Contribution Guide](./contribution-guide.md)
 - [Architecture](./architecture.md)
-- [Template Setup](./template-setup-guide.md)
+
+[//]: # (- [Template Setup]&#40;./template-setup-guide.md&#41;)
 
 ### External Resources
 - [GitHub Docs](https://docs.github.com/)

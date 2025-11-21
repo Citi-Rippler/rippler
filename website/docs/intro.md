@@ -29,19 +29,26 @@ Rippler helps engineering teams understand the ripple effects of code changes ac
 
 ```
 rippler/
-├── services/                    # All microservices
-│   ├── api-gateway/            # Main API gateway with WebSocket
-│   ├── embedding-server/       # Vector embeddings service
-│   ├── llm-service/            # LLM-based analysis
-│   ├── impact-analyzer/        # Core impact analysis engine
-│   ├── notification-service/   # Email & GitHub notifications
-│   ├── webhook-handler/        # GitHub webhook processor
-│   └── dependency-graph/       # Service dependency graph builder
-├── rippler-ui/                 # Flutter web/desktop UI
+├── services/                    # All microservices (as submodules)
+│   ├── api-gateway/            # API Gateway with Spring Cloud Gateway
+│   ├── auth-service/           # RBAC and permissions (Spring Boot)
+│   ├── audit-service/          # Activity logging (Spring Boot)
+│   ├── launchpad/             # Repository onboarding & webhook handler (Spring Boot)
+│   ├── dependency-graph-engine/ # Graph analysis with JGraphT (Spring Boot)
+│   ├── llm-service/           # LLM-based analysis (Python/FastAPI)
+│   ├── discovery-server/      # Eureka service registry (Spring Boot)
+│   └── rippler-ui/            # Next.js web interface (TypeScript/React)
 ├── shared/                     # Shared utilities and models
 ├── config/                     # Shared configuration
+│   └── postgres/              # Database initialization scripts
 ├── docs/                       # Documentation
-└── docker-compose.yml          # Orchestration
+│   └── architecture/          # Architecture diagrams and documentation
+├── website/                    # Documentation website
+├── scripts/                    # Helper scripts
+├── docker-compose.yml         # Production orchestration
+├── docker-compose.dev.yml     # Development orchestration
+├── docker-compose.prod.yml    # Production-specific configuration
+└── Makefile                   # Build automation commands
 ```
 
 ## Quick Start
@@ -66,8 +73,9 @@ Get started with Rippler in just a few minutes:
 - Follow our development workflow
 
 ### Maintainers
-- Review the [Template Setup Guide](./template-setup-guide.md)
-- Configure [Sync Automation](./sync-configuration.md)
+
+[//]: # (- Review the [Template Setup Guide]&#40;./template-setup-guide.md&#41;)
+[//]: # (- Configure [Sync Automation]&#40;./sync-configuration.md&#41;)
 - Understand [Docker Setup](./docker-setup.md)
 
 ## Technology Stack

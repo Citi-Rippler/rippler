@@ -29,7 +29,7 @@ Rippler can analyze code changes in repositories using any programming language,
 
 ### How do I set up Rippler?
 
-1. Clone the repository with submodules: `git clone --recurse-submodules https://github.com/hanisntsolo/rippler.git`
+1. Clone the repository with submodules: `git clone --recurse-submodules https://github.com/Citi-Rippler/rippler.git`
 2. Configure your environment: `cp .env.example .env` and edit with your API keys
 3. Start services: `make up` or `docker-compose up`
 4. Access the UI at `http://localhost:18000`

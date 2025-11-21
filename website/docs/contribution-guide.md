@@ -46,7 +46,7 @@ Include:
 
 3. **Add upstream remote**
    ```bash
-   git remote add upstream https://github.com/hanisntsolo/rippler.git
+   git remote add upstream https://github.com/Citi-Rippler/rippler.git
    ```
 
 4. **Create a branch**
