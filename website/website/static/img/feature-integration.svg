@@ -1,0 +1,29 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="purpleGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="150" cy="150" r="130" fill="url(#purpleGrad3)" opacity="0.1"/>
+  <!-- Integration/Connection icon -->
+  <!-- Central hub -->
+  <circle cx="150" cy="150" r="25" fill="url(#purpleGrad3)"/>
+  <!-- Connected nodes -->
+  <circle cx="150" cy="80" r="18" fill="none" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <circle cx="220" cy="150" r="18" fill="none" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <circle cx="150" cy="220" r="18" fill="none" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <circle cx="80" cy="150" r="18" fill="none" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <!-- Connection lines -->
+  <line x1="150" y1="125" x2="150" y2="98" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <line x1="175" y1="150" x2="202" y2="150" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <line x1="150" y1="175" x2="150" y2="202" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <line x1="125" y1="150" x2="98" y2="150" stroke="url(#purpleGrad3)" stroke-width="3"/>
+  <!-- GitHub mark in top node -->
+  <path d="M150 75 C148 75 146 76 146 78 C146 79.5 147 80.5 148.5 81 C148.5 80.5 148.5 80 148.5 79.5 C148.5 79 149 78.5 149.5 78.5 C150 78.5 150.5 79 150.5 79.5 C150.5 80 150.5 80.5 150.5 81 C152 80.5 153 79.5 153 78 C153 76 151 75 150 75 Z" fill="#667eea"/>
+  <!-- Check marks in other nodes -->
+  <path d="M217 147 L220 150 L225 145" stroke="#764ba2" stroke-width="2" fill="none"/>
+  <path d="M147 217 L150 220 L155 215" stroke="#667eea" stroke-width="2" fill="none"/>
+  <path d="M77 147 L80 150 L85 145" stroke="#764ba2" stroke-width="2" fill="none"/>
+</svg>

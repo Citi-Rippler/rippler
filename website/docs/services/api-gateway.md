@@ -6,6 +6,37 @@ sidebar_position: 1
 
 A unified API Gateway and Eureka Service Discovery solution for microservices architecture. This service combines API routing capabilities with service registry and dynamic discovery, providing centralized management for all Rippler microservices.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the API Gateway service, showing how requests flow through the gateway, how services register with Eureka, and how load balancing is performed.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/api-gateway.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="API Gateway Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/api-gateway.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the flow of requests from clients through Spring Cloud Gateway, Eureka service discovery, load balancing, and routing to backend microservices
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/api-gateway.drawio.html`
+:::
+
 ## Overview
 
 The API Gateway serves as the entry point for all client requests and provides:

@@ -63,7 +63,7 @@ If you have draw.io CLI installed:
 
 ```bash
 # Export to PNG
-drawio -x -f png -o system-overview.png system-overview.drawio
+drawio -x -f png -o Architecture.png system-overview.drawio
 
 # Export to SVG
 drawio -x -f svg -o system-overview.svg system-overview.drawio
@@ -81,7 +81,7 @@ npm install -g @electron/drawio
 
 **Docker:**
 ```bash
-docker run -it -v $(pwd):/data rlespinasse/drawio-cli -x -f png -o /data/system-overview.png /data/system-overview.drawio
+docker run -it -v $(pwd):/data rlespinasse/drawio-cli -x -f png -o /data/Architecture.png /data/system-overview.drawio
 ```
 
 ## Recommended Export Settings
@@ -187,7 +187,7 @@ import SystemArchitecture from '@site/static/img/system-overview.svg';
 sudo apt-get install pngquant
 
 # Optimize
-pngquant --quality=80-90 system-overview.png -o system-overview-optimized.png
+pngquant --quality=80-90 Architecture.png -o system-overview-optimized.png
 ```
 
 ### Optimize SVG

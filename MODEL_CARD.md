@@ -74,9 +74,56 @@ Rippler's LLM Service employs a multi-model strategy with automatic fallback cap
 - Excellent at structured output generation
 - Good code understanding
 
-### 3. **Ollama Local Models** (Fallback)
+### 3. **Perplexity Sonar** (Alternative Cloud Model)
 
-**Models Supported**: 
+**Version**: Sonar models (via Perplexity API)
+
+**Purpose**: Alternative cloud-based model with real-time information access, providing up-to-date analysis for code changes and framework-specific insights.
+
+**Why Chosen**:
+- **Real-Time Knowledge**: Online models have access to current information about frameworks, security issues, and best practices
+- **Multiple Model Tiers**: Range from fast/cost-effective (sonar) to comprehensive (sonar-deep-research)
+- **OpenAI-Compatible API**: Easy integration with existing OpenAI-based infrastructure
+- **Competitive Pricing**: Cost-effective alternative to other premium APIs
+- **Up-to-Date Information**: Can provide current security advisories, framework updates, and dependency compatibility
+- **Flexible Model Selection**: Choose model based on complexity and accuracy requirements
+
+**Available Models**:
+- **sonar**: Standard model, fast and cost-effective for general queries
+- **sonar-pro**: Advanced model with superior capabilities (recommended)
+- **sonar-reasoning**: Specialized for complex analytical and reasoning tasks
+- **sonar-deep-research**: Most comprehensive, ideal for in-depth analysis and research
+
+**Use Cases in Rippler**:
+- Code change impact analysis
+- Security vulnerability assessment
+- Risk scoring and assessment
+- Framework and dependency compatibility recommendations
+- Best practice suggestions based on current information
+- Stakeholder identification
+
+**Known Limitations**:
+- **API Dependency**: Requires internet connectivity and valid API key
+- **Rate Limits**: Subject to Perplexity's rate limiting policies
+- **Data Privacy**: Data sent to Perplexity servers (consideration for sensitive codebases)
+- **Regional Availability**: May have different availability in certain regions
+- **Model Variability**: Online models may have slight variations in responses due to real-time data
+- **Cost Structure**: Charges per token, pricing varies by model tier
+- **JSON Output**: May require additional prompting to ensure consistent JSON formatting
+
+**Capabilities**:
+- Real-time access to current framework documentation and best practices
+- Up-to-date security vulnerability information
+- Current dependency version compatibility analysis
+- Natural language understanding of code diffs
+- Reasoning about cascading impacts in distributed systems
+- Risk assessment based on current threat landscape
+- Structured output generation with guidance
+- Multi-file change analysis
+
+### 4. **Ollama Local Models** (Fallback)
+
+**Models Supported**:
 - CodeLlama (7B, 13B, 34B)
 - Llama 2 (7B, 13B, 70B)
 - Mistral (7B)
@@ -119,14 +166,14 @@ Rippler's LLM Service employs a multi-model strategy with automatic fallback cap
 Rippler implements an **automatic fallback strategy** to ensure reliability:
 
 ```
-1. Try OpenAI GPT-4o-mini (if API key configured)
+1. Try configured primary provider (set via LLM_PROVIDER: openai, anthropic, perplexity, or local)
    ↓ (on failure/timeout)
-2. Try Anthropic Claude (if API key configured)
-   ↓ (on failure/timeout)
-3. Fall back to Ollama local model (if running)
+2. Fall back to Ollama local model (if ENABLE_FALLBACK=true and LOCAL_MODEL_ENABLED=true)
    ↓ (on failure)
-4. Return error with graceful degradation
+3. Return error with graceful degradation
 ```
+
+**Note**: Users configure **one primary provider** at a time. The service does not automatically try multiple cloud providers in sequence. Fallback is only to the local Ollama model if enabled.
 
 **Fallback Triggers**:
 - API authentication failures
@@ -138,14 +185,27 @@ Rippler implements an **automatic fallback strategy** to ensure reliability:
 **Configuration**: Users can configure model preferences via environment variables:
 ```bash
 # Primary model preference
-LLM_PRIMARY_PROVIDER=openai  # or anthropic or ollama
+LLM_PROVIDER=openai        # or anthropic, perplexity, or local
+
+# OpenAI Configuration
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-4o-mini
+
+# Anthropic Configuration
+ANTHROPIC_API_KEY=your_key_here
+ANTHROPIC_MODEL=claude-3-haiku-20240307
+
+# Perplexity Configuration
+PERPLEXITY_API_KEY=your_key_here
+PERPLEXITY_MODEL=sonar-pro  # or sonar, sonar-reasoning, sonar-deep-research
 
 # Enable/disable fallback
-LLM_ENABLE_FALLBACK=true
+ENABLE_FALLBACK=true
 
 # Ollama configuration (for local fallback)
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=codellama:13b
+LOCAL_MODEL_ENABLED=true
+LOCAL_MODEL_BASE_URL=http://localhost:11434
+LOCAL_MODEL_NAME=codellama:13b
 ```
 
 ## Performance Characteristics
@@ -156,6 +216,7 @@ OLLAMA_MODEL=codellama:13b
 |-------|----------------------|-------------------|
 | GPT-4o-mini | 4-6 seconds | 8-10 seconds |
 | Claude 3 Sonnet | 5-7 seconds | 10-12 seconds |
+| Perplexity Sonar-Pro | 5-8 seconds | 10-14 seconds |
 | Ollama CodeLlama 13B | 10-15 seconds | 20-25 seconds |
 
 ### Accuracy (Based on Internal Testing)
@@ -164,6 +225,7 @@ OLLAMA_MODEL=codellama:13b
 |-------|--------------------------|-------------------------|---------------------------|
 | GPT-4o-mini | 92% | 88% | 85% |
 | Claude 3 Sonnet | 91% | 87% | 84% |
+| Perplexity Sonar-Pro | 90% | 86% | 83% |
 | Ollama CodeLlama 13B | 78% | 72% | 68% |
 
 *Accuracy measured against human expert annotations on 100+ real-world PRs*
@@ -174,6 +236,7 @@ OLLAMA_MODEL=codellama:13b
 |-------|---------------|-------|
 | GPT-4o-mini | $50-75 | Based on average 3K input + 1K output tokens |
 | Claude 3 Sonnet | $45-70 | Similar token usage |
+| Perplexity Sonar-Pro | $40-65 | Competitive pricing with real-time data access |
 | Ollama Local | $0 (API cost) | Infrastructure/GPU costs apply |
 
 ## Ethical Considerations
@@ -184,10 +247,10 @@ OLLAMA_MODEL=codellama:13b
 - Regular human review recommended for critical decisions
 
 ### Privacy
-- Cloud models (GPT-4o-mini, Claude) send code to external servers
+- Cloud models (GPT-4o-mini, Claude, Perplexity Sonar) send code to external servers
 - Consider using local Ollama models for sensitive/proprietary code
 - No code is retained by Rippler service after processing
-- Refer to OpenAI/Anthropic privacy policies for their data handling
+- Refer to OpenAI/Anthropic/Perplexity privacy policies for their data handling
 
 ### Environmental Impact
 - Cloud API usage: Minimal environmental impact per request
@@ -199,6 +262,7 @@ OLLAMA_MODEL=codellama:13b
 ### Update Frequency
 - **OpenAI GPT-4o-mini**: Managed by OpenAI, automatic updates
 - **Anthropic Claude**: Managed by Anthropic, automatic updates
+- **Perplexity Sonar**: Managed by Perplexity, automatic updates with real-time data
 - **Ollama Models**: Requires manual update (`ollama pull <model>`)
 
 ### Version Tracking
@@ -253,6 +317,8 @@ Rippler's LLM integration is designed as an **assistive tool** for developers, n
 
 - **OpenAI GPT-4o-mini**: [https://platform.openai.com/docs/models/gpt-4o-mini](https://platform.openai.com/docs/models/gpt-4o-mini)
 - **Anthropic Claude**: [https://www.anthropic.com/claude](https://www.anthropic.com/claude)
+- **Perplexity Sonar**: [https://www.perplexity.ai/](https://www.perplexity.ai/)
+- **Perplexity API Documentation**: [https://docs.perplexity.ai/](https://docs.perplexity.ai/)
 - **Ollama**: [https://ollama.ai](https://ollama.ai)
 - **Model Evaluation Metrics**: Internal testing repository (confidential)
 

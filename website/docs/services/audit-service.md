@@ -6,6 +6,37 @@ sidebar_position: 12
 
 The Audit Service provides centralized, immutable audit logging for all authentication and authorization events in the Rippler platform. It stores structured audit logs with full query capabilities for compliance and security monitoring.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the Audit Service, showing how different microservices log events, how they are processed and stored immutably in PostgreSQL, and how administrators can query audit logs.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/audit-service.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="Audit Service Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/audit-service.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete audit logging architecture including event collection from services, validation, immutable storage, and query capabilities
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/audit-service.drawio.html`
+:::
+
 ## Overview
 
 **Port:** 18011  

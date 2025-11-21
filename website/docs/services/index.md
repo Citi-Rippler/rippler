@@ -6,6 +6,31 @@ sidebar_position: 10
 
 Rippler is built as a microservice architecture, with each service handling a specific responsibility in the impact analysis pipeline. This section provides detailed documentation for each service.
 
+## Service Architecture Diagrams
+
+Each service has a detailed architecture diagram showing its internal structure, data flow, and integration points. These diagrams are available in draw.io format and can be viewed and edited using:
+
+- [diagrams.net](https://app.diagrams.net/) (online editor)
+- [VS Code Draw.io Extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+- [Draw.io Desktop App](https://github.com/jgraph/drawio-desktop/releases)
+
+### Available Diagrams
+
+| Service | Diagram | Description |
+|---------|---------|-------------|
+| **API Gateway** | [api-gateway.drawio](../../../docs/architecture/services/api-gateway.drawio) | Request routing, Eureka service discovery, load balancing |
+| **Auth Service** | [auth-service.drawio](../../../docs/architecture/services/auth-service.drawio) | RBAC, permission management, Redis caching, Keycloak integration |
+| **Audit Service** | [audit-service.drawio](../../../docs/architecture/services/audit-service.drawio) | Event logging, immutable audit trail, query engine |
+| **Dependency Graph** | [dependency-graph.drawio](../../../docs/architecture/services/dependency-graph.drawio) | Graph builder, impact analyzer, JGraphT integration |
+| **Launchpad** | [launchpad.drawio](../../../docs/architecture/services/launchpad.drawio) | Webhook handling, PR orchestration, GitHub integration |
+| **LLM Service** | [llm-service.drawio](../../../docs/architecture/services/llm-service.drawio) | Multi-provider LLM, fallback mechanism, prompt engineering |
+| **Logger Service** | [rippler-logger-service.drawio](../../../docs/architecture/services/rippler-logger-service.drawio) | Centralized logging, log ingestion, Spring logger integration |
+| **Rippler UI** | [rippler-ui.drawio](../../../docs/architecture/services/rippler-ui.drawio) | Next.js frontend, React components, state management |
+
+:::info Architecture Diagram Guide
+All service architecture diagrams are located in `/docs/architecture/services/`. Each service documentation page includes the diagram with viewing instructions. See the [Architecture Services README](../../../docs/architecture/services/README.md) for more details on working with these diagrams.
+:::
+
 ## Service Architecture
 
 The Rippler system consists of the following services:
@@ -23,6 +48,10 @@ The Rippler system consists of the following services:
 
 - **[Auth Service](./auth-service.md)** - Role-Based Access Control (RBAC) and permission management
 - **[Audit Service](./audit-service.md)** - Centralized audit logging for authentication and authorization events
+
+### Monitoring & Logging
+
+- **[Logger Service](./logger-service.md)** - Centralized logging framework with Spring logger integration
 
 ### UI Services
 
@@ -116,6 +145,7 @@ Default ports for local development:
 | Auth Service | 18008 | http://localhost:18008 |
 | Documentation | 18009 | http://localhost:18009 |
 | Audit Service | 18011 | http://localhost:18011 |
+| Logger Service | 18012 | http://localhost:18012 |
 | Keycloak | 8080 | http://localhost:8080 |
 
 ## Next Steps

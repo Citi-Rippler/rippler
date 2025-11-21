@@ -6,6 +6,37 @@ sidebar_position: 4
 
 Repository onboarding and webhook handling service for the Rippler impact analysis system.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the Launchpad service, showing how GitHub webhooks are processed, how PR analysis is orchestrated, and how the service integrates with other Rippler components.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/launchpad.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="Launchpad Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/launchpad.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete webhook handling and orchestration architecture including GitHub integration, repository management, PR analysis coordination, and downstream service communication
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/launchpad.drawio.html`
+:::
+
 ## Overview
 
 The Launchpad service is the entry point for repositories into Rippler. It handles repository onboarding, GitHub webhook processing, and orchestrates the impact analysis workflow.

@@ -6,6 +6,37 @@ sidebar_position: 11
 
 The Auth Service provides centralized Role-Based Access Control (RBAC) and permission management for the Rippler platform. It manages roles, permissions, principal bindings, and validates access requests with caching for performance.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the Auth Service, showing the flow from API requests through role and permission management, caching layers, integration with Keycloak JWT validation, and data persistence.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/auth-service.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="Auth Service Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/auth-service.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete RBAC architecture including role management, permission checking, Redis caching, PostgreSQL persistence, and Keycloak integration
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/auth-service.drawio.html`
+:::
+
 ## Overview
 
 **Port:** 18008  

@@ -6,6 +6,37 @@ sidebar_position: 3
 
 A high-performance Java service for building and querying microservice dependency graphs. This service enables automated impact analysis by maintaining an in-memory graph of service dependencies and providing REST APIs for querying downstream impacts.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the Dependency Graph Engine, showing how the graph is built using JGraphT, how different components interact, caching with Redis, and integration with the service registry.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/dependency-graph.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="Dependency Graph Engine Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/dependency-graph.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete graph engine architecture including REST API, graph builder, impact analyzer, circular dependency detector, cache manager, and data sources
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/dependency-graph.drawio.html`
+:::
+
 ## Overview
 
 The Dependency Graph Engine is the foundation of Rippler's impact analysis, tracking service-to-service dependencies and computing impact scores when changes occur.
