@@ -1064,6 +1064,6 @@ Special thanks to the open-source community for these amazing tools and librarie
 
 ---
 
-**⭐ If you find Rippler useful, please give it a star on GitHub!**
+**⭐ If you find Rippler useful, please give it a star(⭐) on GitHub!**
 
 Made with ❤️ by the Rippler Team
