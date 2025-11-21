@@ -247,7 +247,43 @@ services:
     networks:
       - rippler-network
     restart: always
-
+  # ------------------------------------------------------
+  # Rippler-logger
+  # ------------------------------------------------------
+  rippler-logger:
+    container_name: rippler-logger
+    build:
+      context: .
+      dockerfile: services/rippler-logger-service/Dockerfile
+    ports:
+      - "18019:8007"
+    environment:
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      SPRING_DATASOURCE_URL: ${LAUNCHPAD_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_PORT: 8007
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+      HOSTNAME: rippler-logger
+      LLM_SERVICE_URL: ${LLM_SERVICE_URL}
+      DEPENDENCY_GRAPH_ENGINE_URL: ${DEPENDENCY_GRAPH_ENGINE_URL}
+      GITHUB_TOKEN: ${RIPPLER_TOKEN}}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
   # ------------------------------------------------------
   # KEYCLOAK for SSO
   # ------------------------------------------------------
