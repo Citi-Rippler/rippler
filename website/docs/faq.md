@@ -65,7 +65,7 @@ Configure monitored repositories in the Rippler UI or via the API Gateway. You'l
 2. Configure a GitHub webhook pointing to your Rippler instance
 3. Set up proper authentication tokens
 
-See the [Getting Started Guide](./getting-started.md) for setup instructions.
+[//]: # (See the [Getting Started Guide]&#40;./getting-started.md&#41; for setup instructions.)
 
 ## Security
 
@@ -84,7 +84,7 @@ Multiple layers:
 4. Test thoroughly
 5. Deploy the fix
 
-See [Security Policy](../.github/SECURITY.md) for more details.
+[//]: # (See [Security Policy]&#40;../.github/SECURITY.md&#41; for more details.)
 
 ### What should I do if I accidentally commit a secret?
 
@@ -108,7 +108,7 @@ All Rippler services are containerized using Docker:
 - Services are orchestrated using Docker Compose
 - Images can be built locally or pulled from container registry
 
-See the [Docker Setup Guide](./docker-setup.md) for details.
+[//]: # (See the [Docker Setup Guide]&#40;./docker-setup.md&#41; for details.)
 
 ### How do I rebuild a specific service?
 

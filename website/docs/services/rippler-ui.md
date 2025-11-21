@@ -6,6 +6,37 @@ sidebar_position: 5
 
 Flutter-based web and desktop interface for the Rippler impact analysis system.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the Rippler UI, showing the Next.js application structure with pages/routes, React components, state management, API client services, and integration with backend services.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/rippler-ui.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="Rippler UI Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/rippler-ui.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete frontend architecture including Next.js pages, React components, API integration, WebSocket connections, state management, and SSO authentication
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/rippler-ui.drawio.html`
+:::
+
 ## Overview
 
 Rippler UI provides a modern, responsive interface for visualizing impact analysis results, managing repositories, and monitoring the health of the Rippler ecosystem.

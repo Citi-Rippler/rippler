@@ -6,6 +6,37 @@ sidebar_position: 2
 
 An LLM-powered impact analysis and report generation service for the Rippler system. This service leverages Large Language Models (OpenAI GPT-4o-mini, Anthropic Claude, and local models via Ollama) to generate comprehensive impact analysis reports for code changes.
 
+## Architecture Diagram
+
+The following diagram illustrates the internal architecture of the LLM Service, showing the multi-provider LLM integration, automatic fallback mechanism, request validation, prompt building, and response parsing.
+
+<div style={{
+  width: '100%',
+  border: '1px solid var(--ifm-color-emphasis-300)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  marginBottom: '2rem',
+  backgroundColor: 'var(--ifm-background-color)'
+}}>
+  <iframe
+    src="/architecture/services/llm-service.drawio.html"
+    style={{
+      width: '100%',
+      height: '800px',
+      border: 'none',
+      display: 'block'
+    }}
+    title="LLM Service Architecture Diagram"
+  />
+</div>
+
+:::tip Update the Architecture Diagram
+To view and edit the architecture diagram:
+1. Open `/docs/architecture/services/llm-service.drawio` in [diagrams.net](https://app.diagrams.net/) or [VS Code with the Draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
+2. The diagram shows the complete LLM service architecture including FastAPI endpoints, provider routing, fallback management, caching, rate limiting, and integration with OpenAI, Anthropic, and Ollama
+3. After making changes, export to HTML and copy to `/website/static/architecture/services/llm-service.drawio.html`
+:::
+
 ## Overview
 
 The LLM Service is the intelligence engine of Rippler, using advanced AI models to analyze code changes and predict their impact across the microservice architecture.
