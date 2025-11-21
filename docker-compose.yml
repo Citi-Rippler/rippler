@@ -55,6 +55,7 @@ services:
       HOSTNAME: discovery-server
       EUREKA_USER: ${EUREKA_USER}
       EUREKA_PASS: ${EUREKA_PASS}
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     networks:
       - rippler-network
     restart: always
@@ -87,6 +88,7 @@ services:
       HOSTNAME: api-gateway
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     depends_on:
       discovery-server:
         condition: service_healthy
@@ -122,6 +124,7 @@ services:
       EUREKA_REGISTER: true
       EUREKA_FETCH: true
       HOSTNAME: auth-service
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -161,6 +164,7 @@ services:
       EUREKA_REGISTER: true
       EUREKA_FETCH: true
       HOSTNAME: audit-service
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -199,6 +203,7 @@ services:
       LLM_SERVICE_URL: ${LLM_SERVICE_URL}
       DEPENDENCY_GRAPH_ENGINE_URL: ${DEPENDENCY_GRAPH_ENGINE_URL}
       GITHUB_TOKEN: ${RIPPLER_TOKEN}
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -273,6 +278,7 @@ services:
       EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
       EUREKA_REGISTER: true
       EUREKA_FETCH: true
+      LOG_COLLECTOR_URL: http://rippler-logger:8007/logs
     depends_on:
       postgres:
         condition: service_healthy
