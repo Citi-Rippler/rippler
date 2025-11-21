@@ -1,14 +1,16 @@
 version: '3.8'
 
 services:
-  # Infrastructure
+  # ------------------------------------------------------
+  # INFRA
+  # ------------------------------------------------------
   postgres:
+    container_name: postgres
     image: postgres:15-alpine
     environment:
-      POSTGRES_DB: rippler_launchpad
-      POSTGRES_USER: rippler
-      POSTGRES_PASSWORD: rippler_pass
-    restart: always
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -16,29 +18,299 @@ services:
       - ./config/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
     networks:
       - rippler-network
+    restart: always
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rippler"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
+    container_name: redis
     image: redis:7-alpine
-    restart: always
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
       - rippler-network
+    restart: always
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # ------------------------------------------------------
+  # DISCOVERY SERVER (Eureka)
+  # ------------------------------------------------------
+  discovery-server:
+    container_name: discovery-server
+    build: ./services/discovery-server
+    ports:
+      - "18008:8761"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      PORT: 8761
+      HOSTNAME: discovery-server
+      EUREKA_USER: ${EUREKA_USER}
+      EUREKA_PASS: ${EUREKA_PASS}
+    networks:
+      - rippler-network
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+
+  # ------------------------------------------------------
+  # API GATEWAY
+  # ------------------------------------------------------
+  api-gateway:
+    container_name: api-gateway
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    ports:
+      - "18005:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+      HOSTNAME: api-gateway
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # AUTH SERVICE
+  # ------------------------------------------------------
+  auth-service:
+    container_name: auth-service
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    ports:
+      - "18001:8008"
+    environment:
+      SPRING_DATASOURCE_URL: ${AUTH_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_PORT: 8008
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+      HOSTNAME: auth-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # AUDIT SERVICE
+  # ------------------------------------------------------
+  audit-service:
+    container_name: audit-service
+    build:
+      context: .
+      dockerfile: services/audit-service/Dockerfile
+    ports:
+      - "18003:8011"
+    environment:
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      SPRING_DATASOURCE_URL: ${AUDIT_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_PORT: 8011
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+      HOSTNAME: audit-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # LAUNCHPAD
+  # ------------------------------------------------------
+  launchpad:
+    container_name: launchpad
+    build:
+      context: .
+      dockerfile: services/launchpad/Dockerfile
+    ports:
+      - "18007:8007"
+    environment:
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      SPRING_DATASOURCE_URL: ${LAUNCHPAD_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_PORT: 8007
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+      HOSTNAME: launchpad
+      LLM_SERVICE_URL: ${LLM_SERVICE_URL}
+      DEPENDENCY_GRAPH_ENGINE_URL: ${DEPENDENCY_GRAPH_ENGINE_URL}
+      GITHUB_TOKEN: ${RIPPLER_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # DEPENDENCY GRAPH ENGINE
+  # ------------------------------------------------------
+  dependency-graph-engine:
+    container_name: dependency-graph-engine
+    build:
+      context: .
+      dockerfile: services/dependency-graph-engine/Dockerfile
+    ports:
+      - "18006:8006"
+    environment:
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI}
+      SPRING_DATASOURCE_URL: ${LAUNCHPAD_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVER_PORT: 8006
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      HOSTNAME: dependency-graph-engine
+      LAUNCHPAD_API_KEY: ${LAUNCHPAD_API_KEY}
+      LAUNCHPAD_URL: ${LAUNCHPAD_URL}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL}
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-admin}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:-admin}
+      EUREKA_REGISTER: true
+      EUREKA_FETCH: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      launchpad:
+        condition: service_started
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # KEYCLOAK for SSO
+  # ------------------------------------------------------
+  keycloak:
+    container_name: keycloak
+    image: quay.io/keycloak/keycloak:23.0
+    command: start-dev
+    volumes:
+      - ./services/rippler-ui/keycloak-theme/rippler:/opt/keycloak/themes/rippler
+    ports:
+      - "18004:8080"
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: ${KEYCLOAK_DB_URL}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+      KC_PROXY: ${KC_PROXY}
+      KC_HOSTNAME: ${KC_HOSTNAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
+
+  # ------------------------------------------------------
+  # KEYCLOAK local for SSO testing
+  # ------------------------------------------------------
+  keycloak-local:
+    container_name: keycloak-local
+    image: quay.io/keycloak/keycloak:23.0
+    command: start-dev
+    volumes:
+      - ./services/rippler-ui/keycloak-theme/rippler:/opt/keycloak/themes/rippler
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/rippler_local_keycloak
+      KC_DB_USERNAME: rippler
+      KC_DB_PASSWORD: rippler_pass
+      KC_HOSTNAME_STRICT: false
+    #      KC_HTTP_ENABLED: true
+    #      KC_PROXY: reencrypt
+    #      KC_HOSTNAME: rippler-oneconnect.hanisntsolo.dev
+    #      KC_HOSTNAME_URL: https://rippler-oneconnect.hanisntsolo.dev/auth
+    ports:
+      - "18014:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rippler-network
+    restart: always
+  # ------------------------------------------------------
   # Rippler UI (Next.js)
+  # ------------------------------------------------------
   rippler-ui:
+    container_name: rippler-ui
     build:
       context: ./services/rippler-ui
       dockerfile: Dockerfile
@@ -56,39 +328,11 @@ services:
     networks:
       - rippler-network
     restart: always
-  # Auth Service (RBAC)
-  auth-service:
-    build: ./services/auth-service
-    ports:
-      - "18001:8008"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rippler_auth
-      - SPRING_DATASOURCE_USERNAME=rippler
-      - SPRING_DATASOURCE_PASSWORD=rippler_pass
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
-      - SERVER_PORT=8008
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - EUREKA_SERVER_URL=http://admin:admin@discovery-server:8761/eureka/
-      - EUREKA_REGISTER=true
-      - EUREKA_FETCH=true
-      - KEYCLOAK_ISSUER_URI=http://keycloak:8080/realms/rippler
-      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/rippler/protocol/openid-connect/certs
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      keycloak:
-        condition: service_started
-      discovery-server:
-        condition: service_healthy
-    networks:
-      - rippler-network
-    restart: always
-  # LLM Service
-
+  # ------------------------------------------------------
+  # LLM Service port 11434 ollama and 18002 codellama
+  # ------------------------------------------------------
   llm-service:
+    container_name: llm-service
     build: ./services/llm-service
     network_mode: host
     environment:
@@ -96,158 +340,22 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - REDIS_URL=redis://redis:6379
       - LLM_PROVIDER=${LLM_PROVIDER:-local}
-#      - LOCAL_MODEL_NAME=codellama:34b
+      #      - LOCAL_MODEL_NAME=codellama:34b
       # Ollama config - works with host network
       - LOCAL_MODEL_ENABLED=${LOCAL_MODEL_ENABLED:-true}
       - LOCAL_MODEL_TYPE=${LOCAL_MODEL_TYPE:-ollama}
       - LOCAL_MODEL_NAME=${LOCAL_MODEL_NAME:-codellama:7b}
       - LOCAL_MODEL_BASE_URL=${LOCAL_MODEL_BASE_URL:-http://localhost:11434}
       - ENABLE_FALLBACK=${ENABLE_FALLBACK:-true}
+    restart: always
     depends_on:
       redis:
         condition: service_healthy
-#    networks:
-#      - rippler-network
-    restart: always
-  # Audit Service
-  audit-service:
-    build: ./services/audit-service
-    ports:
-      - "18003:8011"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rippler_audit
-      - SPRING_DATASOURCE_USERNAME=rippler
-      - SPRING_DATASOURCE_PASSWORD=rippler_pass
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
-      - SERVER_PORT=8011
-      - EUREKA_SERVER_URL=http://admin:admin@discovery-server:8761/eureka/
-      - EUREKA_REGISTER=true
-      - EUREKA_FETCH=true
-    depends_on:
-      postgres:
-        condition: service_healthy
-      discovery-server:
-        condition: service_healthy
-    networks:
-      - rippler-network
-    restart: always
-  # Keycloak for SSO
-  keycloak-local:
-    image: quay.io/keycloak/keycloak:23.0
-    command: start-dev
-    volumes:
-      - ./services/rippler-ui/keycloak-theme/rippler:/opt/keycloak/themes/rippler
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/rippler_keycloak
-      KC_DB_USERNAME: rippler
-      KC_DB_PASSWORD: rippler_pass
-      KC_HOSTNAME_STRICT: false
-#      KC_HTTP_ENABLED: true
-#      KC_PROXY: reencrypt
-#      KC_HOSTNAME: rippler-oneconnect.hanisntsolo.dev
-#      KC_HOSTNAME_URL: https://rippler-oneconnect.hanisntsolo.dev/auth
-    ports:
-      - "18014:8080"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - rippler-network
-    restart: always
-  # Keycloak for SSO
-  keycloak:
-    image: quay.io/keycloak/keycloak:23.0
-    command: start-dev
-    volumes:
-      - ./services/rippler-ui/keycloak-theme/rippler:/opt/keycloak/themes/rippler
-    environment:
-      KEYCLOAK_ADMIN: hanisntsolo
-      KEYCLOAK_ADMIN_PASSWORD: He1md@ll
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/rippler_prod_keycloak
-      KC_DB_USERNAME: rippler
-      KC_DB_PASSWORD: rippler_pass
-      KC_HOSTNAME_STRICT: false
-      KC_HTTP_ENABLED: true
-      KC_PROXY: reencrypt
-      KC_HOSTNAME: rippler-oneconnect.hanisntsolo.dev
-    ports:
-      - "18004:8080"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - rippler-network
-    restart: always
-  # Dependency Graph Engine Service
-  dependency-graph-engine:
-    build:
-      context: .
-      dockerfile: services/dependency-graph-engine/Dockerfile
-    ports:
-      - "18006:8006"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rippler_launchpad
-      - SPRING_DATASOURCE_USERNAME=rippler
-      - SPRING_DATASOURCE_PASSWORD=rippler_pass
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - LAUNCHPAD_API_KEY=${LAUNCHPAD_API_KEY}
-      - LAUNCHPAD_URL=http://rippler-launchpad:8007
-      - SERVER_PORT=8006
-      - EUREKA_SERVER_URL=http://admin:admin@discovery-server:8761/eureka/
-      - EUREKA_REGISTER=true
-      - EUREKA_FETCH=true
-      - HOSTNAME=dependency-graph-engine
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      discovery-server:
-        condition: service_healthy
-      launchpad:
-        condition: service_started
-    networks:
-      - rippler-network
-    restart: always
-
-  # Launchpad Service
-  launchpad:
-    build:
-      context: .
-      dockerfile: services/launchpad/Dockerfile
-    ports:
-      - "18007:8007"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rippler_launchpad
-      - SPRING_DATASOURCE_USERNAME=rippler
-      - SPRING_DATASOURCE_PASSWORD=rippler_pass
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
-      - SERVER_PORT=8007
-      - LLM_SERVICE_URL=http://rippler-llm.hanisntsolo.dev
-      - DEPENDENCY_GRAPH_ENGINE_URL=http://dependency-graph-engine:8006
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - EUREKA_SERVER_URL=http://admin:admin@discovery-server:8761/eureka/
-      - EUREKA_REGISTER=true
-      - EUREKA_FETCH=true
-      - HOSTNAME=launchpad
-      # Make sure to configure GITHUB_TOKEN environment variable or else you wont be able to use Post to github endpoints
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      discovery-server:
-        condition: service_healthy
-    networks:
-      - rippler-network
-    restart: always
+  # ------------------------------------------------------
   # Documentation Website (Docusaurus)
+  # ------------------------------------------------------
   documentation:
+    container_name: documentation
     build:
       context: ./website
       dockerfile: Dockerfile
@@ -256,14 +364,16 @@ services:
     networks:
       - rippler-network
     restart: always
-
+  # ------------------------------------------------------
+  # PgAdmin
+  # ------------------------------------------------------
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@local.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-      PGADMIN_CONFIG_SERVER_MODE: "False"  # allows multiple user sessions
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: ${PGADMIN_CONFIG_SERVER_MODE}  # allows multiple user sessions
     ports:
       - "18010:80"
     depends_on:
@@ -274,147 +384,12 @@ services:
       - rippler-network
     restart: always
 
-  # Discovery Server (Eureka)
-  discovery-server:
-    build: ./services/discovery-server
-    ports:
-      - "18761:8761"
-    environment:
-      - SPRING_PROFILES_ACTIVE=dev
-      - PORT=8761
-      - HOSTNAME=discovery-server
-    networks:
-      - rippler-network
-    restart: always
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-      start_period: 40s
-
-  # API Gateway
-  api-gateway:
-    build: ./services/api-gateway
-    ports:
-      - "18005:8080"
-    environment:
-      - SPRING_PROFILES_ACTIVE=dev
-      - EUREKA_SERVER_URL=http://admin:admin@discovery-server:8761/eureka/
-      - EUREKA_REGISTER=true
-      - EUREKA_FETCH=true
-      - KEYCLOAK_ISSUER_URI=http://keycloak:8080/realms/rippler
-      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/rippler/protocol/openid-connect/certs
-    depends_on:
-      discovery-server:
-        condition: service_healthy
-      keycloak:
-        condition: service_started
-    networks:
-      - rippler-network
-    restart: always
-
 networks:
   rippler-network:
     driver: bridge
-
 
 volumes:
   postgres_data:
   redis_data:
   embedding_models:
   pgadmin_data:
-
-  # Nginx Reverse Proxy (Optional - for production-like setup)
-  # nginx:
-  #   image: nginx:alpine
-  #   ports:
-  #     - "80:80"
-  #     - "443:443"
-  #   volumes:
-  #     - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
-  #     - ./config/ssl:/etc/nginx/ssl:ro
-  #   depends_on:
-  #     - rippler-ui
-  #     - api-gateway
-  #   networks:
-  #     - rippler-network
-  #  # Impact Analyzer
-  #  impact-analyzer:
-  #    build: ./services/impact-analyzer
-  #    ports:
-  #      - "8003:8003"
-  #    environment:
-  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-  #      - EMBEDDING_SERVICE_URL=http://embedding-server:8001
-  #      - LLM_SERVICE_URL=http://llm-service:8002
-  #      - GITHUB_TOKEN=${GITHUB_TOKEN}
-  #      - REDIS_URL=redis://redis:6379
-  #    depends_on:
-  #      postgres:
-  #        condition: service_healthy
-  #      embedding-server:
-  #        condition: service_started
-  #      llm-service:
-  #        condition: service_started
-  #    networks:
-  #      - rippler-network
-  #    restart: unless-stopped
-
-  # Notification Service
-  #  notification-service:
-  #    build: ./services/notification-service
-  #    ports:
-  #      - "8004:8004"
-  #    environment:
-  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-  #      - GITHUB_TOKEN=${GITHUB_TOKEN}
-  #      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
-  #      - NOTIFICATION_EMAIL=${NOTIFICATION_EMAIL:-rippler@example.com}
-  #      - REDIS_URL=redis://redis:6379
-  #    depends_on:
-  #      postgres:
-  #        condition: service_healthy
-  #    networks:
-  #      - rippler-network
-  #    restart: unless-stopped
-
-  # Webhook Handler
-  #  webhook-handler:
-  #    build: ./services/webhook-handler
-  #    ports:
-  #      - "8005:8005"
-  #    environment:
-  #      - DATABASE_URL=postgresql://rippler:rippler_pass@postgres:5432/rippler_launchpad
-  #      - REDIS_URL=redis://redis:6379
-  #      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
-  #      - API_GATEWAY_URL=http://api-gateway:8000
-  #      - IMPACT_ANALYZER_URL=http://impact-analyzer:8003
-  #    depends_on:
-  #      postgres:
-  #        condition: service_healthy
-  #      redis:
-  #        condition: service_healthy
-  #      api-gateway:
-  #        condition: service_started
-  #    networks:
-  #      - rippler-network
-  #    restart: unless-stopped
-  #   restart: unless-stopped
-
-#  # Embedding Server
-#  embedding-server:
-#    build: ./services/embedding-server
-#    ports:
-#      - "8001:8001"
-#    environment:
-#      - REDIS_URL=redis://redis:6379
-#      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
-#    depends_on:
-#      redis:
-#        condition: service_healthy
-#    networks:
-#      - rippler-network
-#    volumes:
-#      - embedding_models:/models
-#    restart: unless-stopped
