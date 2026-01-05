@@ -9,7 +9,7 @@
     "docs:clear": "cd website && npm run clear"
   },
   "dependencies": {
-    "@primer/css": "22.0.2"
+    "@primer/css": "22.1.0"
   },
   "license": "MIT"
 }
